@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destiny 2 LFG</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            padding: 20px;
+            margin: 0;
+        }
+        .container { display: flex; flex-direction: column; gap: 20px; }
+        .raid-card {
+            background: var(--tg-theme-secondary-bg-color);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .raid-card.selected { border-color: var(--tg-theme-button-color); }
+        .raid-card h3 { margin: 0; font-size: 18px; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--tg-theme-hint-color);
+            background: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            font-size: 16px;
+        }
+        
+        #main-button {
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Выберите рейд</h2>
+        <div id="raids">
+            <div class="raid-card" onclick="selectRaid(this, 'Грань спасения')">
+                <h3>Грань спасения</h3>
+            </div>
+            <div class="raid-card" onclick="selectRaid(this, 'Последнее желание')">
+                <h3>Последнее желание</h3>
+            </div>
+            <div class="raid-card" onclick="selectRaid(this, 'Крота')">
+                <h3>Крота</h3>
+            </div>
+        </div>
+
+        <h2>Время начала</h2>
+        <input type="time" id="raid-time" value="20:00">
+
+        <button id="main-button" onclick="sendData()">Создать сбор</button>
+    </div>
+
+    <script>
+        let selectedRaid = "";
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Расширяем на весь экран
+
+        function selectRaid(el, name) {
+            // Убираем выделение у всех
+            document.querySelectorAll('.raid-card').forEach(c => c.classList.remove('selected'));
+            // Выделяем текущую
+            el.classList.add('selected');
+            selectedRaid = name;
+        }
+
+        function sendData() {
+            const time = document.getElementById('raid-time').value;
+            if (!selectedRaid) {
+                alert("Пожалуйста, выберите рейд!");
+                return;
+            }
+
+            const data = {
+                title: selectedRaid,
+                time: time
+            };
+
+            // Отправляем данные боту и закрываем окно
+            tg.sendData(JSON.stringify(data));
+        }
+    </script>
+</body>
+</html>
